@@ -911,6 +911,52 @@ paths:
         '404':
           description: No student record for this account
 
+  /api/v1/students/me/mentors:
+    get:
+      tags: [Students]
+      summary: Get my assigned mentors (STUDENT only)
+      description: Returns the trainers assigned to the authenticated student's cohort, or an empty list if none are assigned.
+      operationId: getMyMentors
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Assigned mentors returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrainerAssignmentResponse'
+        '401':
+          description: Missing or invalid JWT
+        '403':
+          description: Caller is not a STUDENT
+        '404':
+          description: No student record for this account
+
+  /api/v1/students/me/stipend/daily:
+    get:
+      tags: [Students]
+      summary: Get my estimated daily stipend (STUDENT only)
+      description: Estimated daily amount is the monthly cohort stipend divided by group sessions recorded this month through today; the estimate changes as sessions are added.
+      operationId: getMyDailyStipend
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Daily stipend estimate returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDailyStipendResponse'
+        '401':
+          description: Missing or invalid JWT
+        '403':
+          description: Caller is not a STUDENT
+        '404':
+          description: Student record or stipend configuration not found
+
   /api/v1/students/me/profile:
     put:
       tags: [Students]
@@ -2131,6 +2177,25 @@ components:
           description: Newest first
           items:
             $ref: '#/components/schemas/AttendanceResponse'
+
+    TrainerAssignmentResponse:
+      type: object
+      properties:
+        trainerId: { type: string, format: uuid }
+        fullName: { type: string }
+        email: { type: string }
+        assignedAt: { type: string, format: date-time }
+
+    StudentDailyStipendResponse:
+      type: object
+      properties:
+        studentId: { type: string, format: uuid }
+        period: { type: string, example: '2026-12', description: Current stipend month }
+        monthlyStipendAmount: { type: number, format: double }
+        dailyAmount: { type: number, format: double, nullable: true, description: Null until a class session is recorded this month }
+        currency: { type: string, example: RWF }
+        classDays: { type: integer, description: Group sessions recorded this month through calculatedThrough }
+        calculatedThrough: { type: string, format: date }
 
     AttendanceEntryRequest:
       type: object

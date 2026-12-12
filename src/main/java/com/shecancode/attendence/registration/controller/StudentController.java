@@ -6,9 +6,12 @@ import com.shecancode.attendence.registration.Enum.Status;
 import com.shecancode.attendence.registration.dao.PageResponse;
 import com.shecancode.attendence.registration.dao.StudentDetailResponse;
 import com.shecancode.attendence.registration.dao.StudentResponseDao;
+import com.shecancode.attendence.registration.dao.TrainerAssignmentResponse;
 import com.shecancode.attendence.registration.service.StudentLifeCycleService;
 import com.shecancode.attendence.registration.service.StudentRegistrationService;
 import com.shecancode.attendence.registration.service.TrainerCohortAssignmentService;
+import com.shecancode.attendence.Attendence.Service.StudentDailyStipendService;
+import com.shecancode.attendence.Attendence.dao.StudentDailyStipendResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -25,6 +28,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import java.util.List;
 
 @RestController
 @RequestMapping( "/api/v1/students")
@@ -33,12 +37,15 @@ public class StudentController {
     private final StudentRegistrationService service;
     private final StudentLifeCycleService lifeCycleService;
     private final TrainerCohortAssignmentService trainerAssignments;
+    private final StudentDailyStipendService dailyStipendService;
 
     public StudentController(StudentRegistrationService service, StudentLifeCycleService lifeCycleService,
-                             TrainerCohortAssignmentService trainerAssignments) {
+                             TrainerCohortAssignmentService trainerAssignments,
+                             StudentDailyStipendService dailyStipendService) {
         this.service = service;
         this.lifeCycleService = lifeCycleService;
         this.trainerAssignments = trainerAssignments;
+        this.dailyStipendService = dailyStipendService;
     }
 
     @PostMapping
@@ -80,6 +87,29 @@ public class StudentController {
     @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<StudentResponseDao> getMyProfile(Authentication authentication){
         return ResponseEntity.ok(service.getMyProfile(authentication.getName()));
+    }
+
+    @GetMapping("/me/mentors")
+    @Operation(tags = {"Students"}, summary = "Get my assigned mentors (STUDENT only)",
+            description = "Returns the trainers assigned to the authenticated student's cohort. " +
+                    "Returns an empty list when the student has no cohort or no assigned mentors.")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<List<TrainerAssignmentResponse>> getMyMentors(Authentication authentication) {
+        StudentResponseDao profile = service.getMyProfile(authentication.getName());
+        List<TrainerAssignmentResponse> mentors = profile.getCohortId() == null
+                ? List.of()
+                : trainerAssignments.list(profile.getCohortId());
+        return ResponseEntity.ok(mentors);
+    }
+
+    @GetMapping("/me/stipend/daily")
+    @Operation(tags = {"Students"}, summary = "Get my daily stipend estimate (STUDENT only)",
+            description = "Returns the configured monthly stipend and an estimated amount per class day. " +
+                    "The daily estimate divides the monthly amount by class sessions recorded for the current month " +
+                    "through today, so it can change as more sessions are added.")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<StudentDailyStipendResponse> getMyDailyStipend(Authentication authentication) {
+        return ResponseEntity.ok(dailyStipendService.getDailyStipend(authentication.getName()));
     }
 
     @PutMapping("/me/profile")

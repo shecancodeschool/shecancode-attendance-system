@@ -4,6 +4,7 @@ import com.shecancode.attendence.Attendence.Controller.AttendanceController;
 import com.shecancode.attendence.Attendence.Controller.AttendanceRecordController;
 import com.shecancode.attendence.Attendence.Controller.ProgramAttendanceController;
 import com.shecancode.attendence.Attendence.Service.AttendanceService;
+import com.shecancode.attendence.Attendence.Service.StudentDailyStipendService;
 import com.shecancode.attendence.auth.controller.FinanceUserController;
 import com.shecancode.attendence.auth.controller.TrainerController;
 import com.shecancode.attendence.auth.service.FinanceUserService;
@@ -66,6 +67,7 @@ class FinanceRoleAccessTest {
     @MockBean private TrainerService trainerService;
     @MockBean private FinanceUserService financeUserService;
     @MockBean private TrainerCohortAssignmentService trainerCohortAssignmentService;
+    @MockBean private StudentDailyStipendService studentDailyStipendService;
 
     @Test
     @WithMockUser(roles = "FINANCE")

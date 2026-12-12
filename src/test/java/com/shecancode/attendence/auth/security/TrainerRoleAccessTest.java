@@ -2,6 +2,7 @@ package com.shecancode.attendence.auth.security;
 
 import com.shecancode.attendence.Attendence.Controller.AttendanceController;
 import com.shecancode.attendence.Attendence.Service.AttendanceService;
+import com.shecancode.attendence.Attendence.Service.StudentDailyStipendService;
 import com.shecancode.attendence.auth.controller.FinanceUserController;
 import com.shecancode.attendence.auth.controller.TrainerController;
 import com.shecancode.attendence.auth.service.FinanceUserService;
@@ -65,6 +66,7 @@ class TrainerRoleAccessTest {
     @MockBean private ProgramService programService;
     @MockBean private TrainerService trainerService;
     @MockBean private FinanceUserService financeUserService;
+    @MockBean private StudentDailyStipendService studentDailyStipendService;
     @MockBean private TrainerCohortAssignmentService trainerCohortAssignmentService;
 
     @Test

@@ -356,7 +356,7 @@ paths:
           description: A cohort with this number already exists
     get:
       tags: [Administration]
-      summary: List cohorts (ADMIN only)
+      summary: List cohorts (ADMIN, TRAINER or FINANCE)
       operationId: getAllCohorts
       security:
         - bearerAuth: []
@@ -388,7 +388,7 @@ paths:
       - $ref: '#/components/parameters/CohortId'
     get:
       tags: [Administration]
-      summary: Get a cohort (ADMIN only)
+      summary: Get a cohort (ADMIN, TRAINER or FINANCE)
       operationId: getCohortById
       security:
         - bearerAuth: []
@@ -582,7 +582,7 @@ paths:
           description: Caller is not an ADMIN
     get:
       tags: [Administration]
-      summary: List programs (ADMIN only)
+      summary: List programs (ADMIN, TRAINER or FINANCE)
       operationId: getAllPrograms
       security:
         - bearerAuth: []
@@ -612,7 +612,7 @@ paths:
       - $ref: '#/components/parameters/ProgramId'
     get:
       tags: [Administration]
-      summary: Get a program (ADMIN only)
+      summary: Get a program (ADMIN, TRAINER or FINANCE)
       description: Includes status, number of cohorts and number of participants (ACTIVE students).
       operationId: getProgramById
       security:
@@ -794,7 +794,7 @@ paths:
   /api/v1/students:
     post:
       tags: [Students]
-      summary: Invite a student (ADMIN only)
+      summary: Invite a student (ADMIN or TRAINER)
       description: >
         Creates a PENDING student and a disabled login account from an email, program
         and cohort, then emails the student an activation link. The program and cohort
@@ -820,7 +820,7 @@ paths:
         '401':
           description: Missing or invalid JWT
         '403':
-          description: Caller is not an ADMIN
+          description: Caller is not an ADMIN or TRAINER
         '404':
           description: Cohort or program not found
         '409':
@@ -910,6 +910,52 @@ paths:
           description: Caller is not a STUDENT
         '404':
           description: No student record for this account
+
+  /api/v1/students/me/mentors:
+    get:
+      tags: [Students]
+      summary: Get my assigned mentors (STUDENT only)
+      description: Returns the trainers assigned to the authenticated student's cohort, or an empty list if none are assigned.
+      operationId: getMyMentors
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Assigned mentors returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrainerAssignmentResponse'
+        '401':
+          description: Missing or invalid JWT
+        '403':
+          description: Caller is not a STUDENT
+        '404':
+          description: No student record for this account
+
+  /api/v1/students/me/stipend/daily:
+    get:
+      tags: [Students]
+      summary: Get my estimated daily stipend (STUDENT only)
+      description: Estimated daily amount is the monthly cohort stipend divided by group sessions recorded this month through today; the estimate changes as sessions are added.
+      operationId: getMyDailyStipend
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Daily stipend estimate returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDailyStipendResponse'
+        '401':
+          description: Missing or invalid JWT
+        '403':
+          description: Caller is not a STUDENT
+        '404':
+          description: Student record or stipend configuration not found
 
   /api/v1/students/me/profile:
     put:
@@ -1624,6 +1670,9 @@ components:
           format: int64
           description: Access token lifetime in seconds
           example: 900
+        user:
+          $ref: '#/components/schemas/UserProfileResponse'
+          description: The signed-in user's profile (same as GET /api/v1/users/me), including profilePictureUrl
 
     # ─── Administration ───────────────────────────────────────────────────────
     CohortRequestDao:
@@ -1806,6 +1855,7 @@ components:
     StudentResponseDao:
       type: object
       properties:
+        profilePictureUrl: { type: string, nullable: true, description: The student's profile picture }
         studentId: { type: string, format: uuid }
         studentFirstName: { type: string }
         studentLastName: { type: string }
@@ -1915,6 +1965,7 @@ components:
         sessionId: { type: string, format: uuid }
         studentId: { type: string, format: uuid }
         studentName: { type: string }
+        studentProfilePictureUrl: { type: string, nullable: true, description: The student's profile picture }
         cohortId: { type: string, format: uuid }
         cohortNumber: { type: string }
         programId: { type: string, format: uuid }
@@ -1955,6 +2006,7 @@ components:
           description: Absences at the moment the alert fired
         studentId: { type: string, format: uuid }
         studentName: { type: string }
+        studentProfilePictureUrl: { type: string, nullable: true, description: The student's profile picture }
         cohortId: { type: string, format: uuid }
         cohortNumber: { type: string }
         programId: { type: string, format: uuid }
@@ -1986,6 +2038,7 @@ components:
         takenByName:
           type: string
           description: Who first took the register for this date
+        takenByProfilePictureUrl: { type: string, nullable: true }
         records:
           type: array
           items:
@@ -2015,6 +2068,7 @@ components:
           description: The register's revision (0 = not taken yet); also the ETag header. Send it back as If-Match.
         sessionDate: { type: string, format: date }
         takenByName: { type: string, nullable: true }
+        takenByProfilePictureUrl: { type: string, nullable: true }
         entries:
           type: array
           items:
@@ -2022,6 +2076,7 @@ components:
             properties:
               studentId: { type: string, format: uuid }
               studentName: { type: string }
+              studentProfilePictureUrl: { type: string, nullable: true, description: The student's profile picture }
               attendanceId: { type: string, format: uuid, nullable: true }
               attendanceStatus:
                 allOf:
@@ -2044,6 +2099,7 @@ components:
             properties:
               studentId: { type: string, format: uuid }
               studentName: { type: string }
+              studentProfilePictureUrl: { type: string, nullable: true, description: The student's profile picture }
               attendance:
                 $ref: '#/components/schemas/AttendanceSummary'
               activeAlerts:
@@ -2101,6 +2157,7 @@ components:
       properties:
         studentId: { type: string, format: uuid }
         studentName: { type: string }
+        studentProfilePictureUrl: { type: string, nullable: true, description: The student's profile picture }
         programId: { type: string, format: uuid }
         cohortId: { type: string, format: uuid }
         sessionsRecorded: { type: integer }
@@ -2120,6 +2177,25 @@ components:
           description: Newest first
           items:
             $ref: '#/components/schemas/AttendanceResponse'
+
+    TrainerAssignmentResponse:
+      type: object
+      properties:
+        trainerId: { type: string, format: uuid }
+        fullName: { type: string }
+        email: { type: string }
+        assignedAt: { type: string, format: date-time }
+
+    StudentDailyStipendResponse:
+      type: object
+      properties:
+        studentId: { type: string, format: uuid }
+        period: { type: string, example: '2026-12', description: Current stipend month }
+        monthlyStipendAmount: { type: number, format: double }
+        dailyAmount: { type: number, format: double, nullable: true, description: Null until a class session is recorded this month }
+        currency: { type: string, example: RWF }
+        classDays: { type: integer, description: Group sessions recorded this month through calculatedThrough }
+        calculatedThrough: { type: string, format: date }
 
     AttendanceEntryRequest:
       type: object

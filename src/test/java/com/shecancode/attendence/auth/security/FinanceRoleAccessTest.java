@@ -4,6 +4,7 @@ import com.shecancode.attendence.Attendence.Controller.AttendanceController;
 import com.shecancode.attendence.Attendence.Controller.AttendanceRecordController;
 import com.shecancode.attendence.Attendence.Controller.ProgramAttendanceController;
 import com.shecancode.attendence.Attendence.Service.AttendanceService;
+import com.shecancode.attendence.Attendence.Service.StudentDailyStipendService;
 import com.shecancode.attendence.auth.controller.FinanceUserController;
 import com.shecancode.attendence.auth.controller.TrainerController;
 import com.shecancode.attendence.auth.service.FinanceUserService;
@@ -16,6 +17,7 @@ import com.shecancode.attendence.registration.service.CohortService;
 import com.shecancode.attendence.registration.service.ProgramService;
 import com.shecancode.attendence.registration.service.StudentLifeCycleService;
 import com.shecancode.attendence.registration.service.StudentRegistrationService;
+import com.shecancode.attendence.registration.service.TrainerCohortAssignmentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -64,6 +66,8 @@ class FinanceRoleAccessTest {
     @MockBean private ProgramService programService;
     @MockBean private TrainerService trainerService;
     @MockBean private FinanceUserService financeUserService;
+    @MockBean private TrainerCohortAssignmentService trainerCohortAssignmentService;
+    @MockBean private StudentDailyStipendService studentDailyStipendService;
 
     @Test
     @WithMockUser(roles = "FINANCE")

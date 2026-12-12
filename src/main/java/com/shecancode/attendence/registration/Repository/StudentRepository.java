@@ -21,6 +21,8 @@ public interface StudentRepository extends JpaRepository<Student, UUID>, JpaSpec
 
     Optional<Student> findByEmail(String email);
 
+    Optional<Student> findByUser_UsernameAndDeletedAtIsNull(String username);
+
     Student findStudentByStatus(Status status);
 
     Optional<Student> findByIdAndDeletedAtIsNull(UUID id);

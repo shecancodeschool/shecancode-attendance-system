@@ -15,6 +15,7 @@ import com.shecancode.attendence.registration.service.CohortService;
 import com.shecancode.attendence.registration.service.ProgramService;
 import com.shecancode.attendence.registration.service.StudentLifeCycleService;
 import com.shecancode.attendence.registration.service.StudentRegistrationService;
+import com.shecancode.attendence.registration.service.TrainerCohortAssignmentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -64,6 +65,7 @@ class TrainerRoleAccessTest {
     @MockBean private ProgramService programService;
     @MockBean private TrainerService trainerService;
     @MockBean private FinanceUserService financeUserService;
+    @MockBean private TrainerCohortAssignmentService trainerCohortAssignmentService;
 
     @Test
     @WithMockUser(roles = "TRAINER")

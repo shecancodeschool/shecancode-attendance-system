@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -86,10 +87,17 @@ public class StudentLifeCycleService {
     @Transactional(readOnly = true)
     public PageResponse<StudentResponseDao> search(UUID programId, UUID cohortId, Status status, String search,
                                                    int page, int size) {
+        return search(programId, cohortId, status, search, page, size, null);
+    }
+
+    /** Searches students, optionally limiting results to the caller's assigned cohorts. */
+    @Transactional(readOnly = true)
+    public PageResponse<StudentResponseDao> search(UUID programId, UUID cohortId, Status status, String search,
+                                                   int page, int size, Collection<UUID> allowedCohortIds) {
         if (page < 0) throw new IllegalArgumentException("page must be 0 or more");
         if (size < 1 || size > MAX_PAGE_SIZE) throw new IllegalArgumentException("size must be between 1 and " + MAX_PAGE_SIZE);
         return PageResponse.of(
-                repository.findAll(StudentSpecs.matching(programId, cohortId, status, search),
+                repository.findAll(StudentSpecs.matching(programId, cohortId, status, search, allowedCohortIds),
                         PageRequest.of(page, size, Sort.by("studentFirstName", "studentLastName", "email"))),
                 StudentMapper::toDTO);
     }

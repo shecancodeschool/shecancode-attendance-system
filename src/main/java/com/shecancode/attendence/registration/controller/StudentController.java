@@ -27,8 +27,9 @@ import com.shecancode.attendence.auth.model.AppUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.UUID;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 @RestController
 @RequestMapping( "/api/v1/students")
@@ -148,8 +149,15 @@ public class StudentController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @AuthenticationPrincipal AppUser caller) {
-        requireAssignedCohort(caller, cohortId);
-        return ResponseEntity.ok(lifeCycleService.search(programId, cohortId, status, search, page, size));
+        Set<UUID> allowedCohortIds = null;
+        if (caller != null && caller.getRole() == com.shecancode.attendence.auth.model.Role.TRAINER) {
+            allowedCohortIds = Set.copyOf(trainerAssignments.cohortIdsForTrainer(caller.getId()));
+            if (cohortId != null && !allowedCohortIds.contains(cohortId)) {
+                throw new AccessDeniedException("Trainer must be assigned to the requested cohort");
+            }
+        }
+        return ResponseEntity.ok(lifeCycleService.search(
+                programId, cohortId, status, search, page, size, allowedCohortIds));
     }
 
     @GetMapping("/{studentId}")
